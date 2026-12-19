@@ -1,0 +1,33 @@
+{
+  "rule_id": "lab-app-crash-restart-loop",
+  "name": "Application Crash / Restart Loop (Possible DoS)",
+  "description": "A threshold rule: fires when the application emits several 'service-start' events in a short window, i.e. it is crashing and respawning. This is the observable IMPACT of a memory-corruption exploit (or any crash-inducing DoS) when the corruption itself cannot be seen. Pairs with the oversized-JSON attempt rule.",
+  "severity": "critical",
+  "risk_score": 88,
+  "type": "threshold",
+  "language": "kuery",
+  "query": "event.action : \"service-start\"",
+  "threshold": {
+    "field": ["service.name"],
+    "value": 3
+  },
+  "index": ["filebeat-*"],
+  "interval": "1m",
+  "from": "now-10m",
+  "enabled": true,
+  "author": ["Hafiz (SIEM lab)"],
+  "license": "lab",
+  "tags": ["lab", "availability", "dos"],
+  "false_positives": [
+    "A planned deployment or rolling restart will also produce start bursts. Suppress during change windows or correlate with a deployment signal."
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": { "id": "TA0040", "name": "Impact", "reference": "https://attack.mitre.org/tactics/TA0040/" },
+      "technique": [
+        { "id": "T1499", "name": "Endpoint Denial of Service", "reference": "https://attack.mitre.org/techniques/T1499/" }
+      ]
+    }
+  ]
+}
