@@ -1,0 +1,9 @@
+{
+  "name": "vuln-profile-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deliberately vulnerable app (prototype pollution) that emits ECS logs. Lab only.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2" }
+}

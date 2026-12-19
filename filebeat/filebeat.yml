@@ -1,0 +1,22 @@
+# Filebeat: tail the app's NDJSON log and ship each line to Elasticsearch.
+
+filebeat.inputs:
+  - type: filestream
+    id: vuln-app-logs
+    paths:
+      - /logs/*.ndjson          # app + responder audit events
+    parsers:
+      # Each line is already a JSON object; decode it and merge at the root so
+      # ECS fields (event.action, http.request...) land as real fields.
+      - ndjson:
+          target: ""
+          overwrite_keys: true      # let the log's own @timestamp win
+          add_error_key: true       # record decode errors instead of dropping
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  username: "elastic"
+  password: "${ELASTIC_PASSWORD}"   # injected from the container environment
+
+# Quieter logs for the lab.
+logging.level: warning
