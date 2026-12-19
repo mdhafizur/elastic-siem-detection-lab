@@ -1,0 +1,42 @@
+# Detection-as-code CI. Activates when this lab is pushed to GitHub as a repo.
+name: detections-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint detection rules (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint rules
+        run: python3 tests/lint_rules.py detection-rules
+
+  # Integration test: bring the stack up, import rules, attack, assert alerts.
+  # Heavier (pulls Elastic images) — enabled on demand or nightly in real use.
+  integration:
+    name: Validate detections against a live stack
+    runs-on: ubuntu-latest
+    if: ${{ false }} # flip to true (or a schedule) to run the full stack in CI
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start stack
+        run: docker compose up -d --build
+      - name: Import rules
+        run: ./detection-rules/import-rules.sh
+      - name: Generate attack traffic
+        run: ./attack.sh
+      - name: Wait for rules to run
+        run: sleep 120
+      - name: Validate ES|QL hunt queries
+        run: python3 tests/validate_esql.py
+      - name: Assert every enabled rule fired
+        run: python3 tests/smoke_detections.py
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
