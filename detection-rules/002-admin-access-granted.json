@@ -1,0 +1,29 @@
+{
+  "rule_id": "lab-admin-access-granted-protopollution",
+  "name": "Privilege Escalation - Admin Access Unexpectedly Granted",
+  "description": "Fires when the application reports admin access granted (labels.admin_access_granted = true). In this application admin is never legitimately granted, so a success means the authorization check was subverted - e.g. isAdmin forced true via prototype pollution. Catches the IMPACT even if the attempt-rule missed the payload.",
+  "severity": "critical",
+  "risk_score": 90,
+  "type": "query",
+  "language": "kuery",
+  "query": "event.action : \"admin-access\" and labels.admin_access_granted : \"true\"",
+  "index": ["filebeat-*"],
+  "interval": "1m",
+  "from": "now-5m",
+  "enabled": true,
+  "author": ["Hafiz (SIEM lab)"],
+  "license": "lab",
+  "tags": ["lab", "web", "privilege-escalation"],
+  "false_positives": [
+    "None expected in this lab: admin is never granted on a legitimate request."
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": { "id": "TA0004", "name": "Privilege Escalation", "reference": "https://attack.mitre.org/tactics/TA0004/" },
+      "technique": [
+        { "id": "T1068", "name": "Exploitation for Privilege Escalation", "reference": "https://attack.mitre.org/techniques/T1068/" }
+      ]
+    }
+  ]
+}

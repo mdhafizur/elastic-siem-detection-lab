@@ -1,0 +1,33 @@
+{
+  "rule_id": "lab-prototype-pollution-attempt",
+  "name": "Prototype Pollution Attempt in HTTP Request Body",
+  "description": "Detects HTTP request bodies containing prototype-pollution sentinel keys (__proto__, constructor, prototype). In Node.js/JavaScript apps these keys in untrusted JSON indicate an attempt to poison Object.prototype. Catches the ATTEMPT regardless of whether it succeeded.",
+  "severity": "high",
+  "risk_score": 73,
+  "type": "query",
+  "language": "kuery",
+  "query": "http.request.body.content : (*__proto__* or *constructor* or *prototype*)",
+  "index": ["filebeat-*"],
+  "interval": "1m",
+  "from": "now-5m",
+  "enabled": true,
+  "author": ["Hafiz (SIEM lab)"],
+  "license": "lab",
+  "tags": ["lab", "web", "prototype-pollution", "nodejs"],
+  "references": [
+    "https://portswigger.net/web-security/prototype-pollution",
+    "https://owasp.org/www-project-web-security-testing-guide/"
+  ],
+  "false_positives": [
+    "Legitimate requests whose body text contains the literal strings 'constructor' or 'prototype' (e.g. a docs app). Tune the query by removing those terms and keeping *__proto__* if that occurs."
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": { "id": "TA0001", "name": "Initial Access", "reference": "https://attack.mitre.org/tactics/TA0001/" },
+      "technique": [
+        { "id": "T1190", "name": "Exploit Public-Facing Application", "reference": "https://attack.mitre.org/techniques/T1190/" }
+      ]
+    }
+  ]
+}
